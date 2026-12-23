@@ -6,9 +6,14 @@
   "description": "面向 Java 开发者的 OpenCode 原理拆解与 Mini-OpenCode 渐进式学习仓库",
   "scripts": {
     "demo1": "bun run demos/01-agent-loop/index.ts",
-    "demo1:mock": "bun run demos/01-agent-loop/index.ts --mock"
+    "demo1:mock": "bun run demos/01-agent-loop/index.ts --mock",
+    "demo2": "bun run demos/02-zod-tools/index.ts",
+    "demo2:mock": "bun run demos/02-zod-tools/index.ts --mock"
   },
   "devDependencies": {
     "bun-types": "^1.5.0"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   }
 }
