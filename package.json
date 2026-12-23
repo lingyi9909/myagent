@@ -8,7 +8,9 @@
     "demo1": "bun run demos/01-agent-loop/index.ts",
     "demo1:mock": "bun run demos/01-agent-loop/index.ts --mock",
     "demo2": "bun run demos/02-zod-tools/index.ts",
-    "demo2:mock": "bun run demos/02-zod-tools/index.ts --mock"
+    "demo2:mock": "bun run demos/02-zod-tools/index.ts --mock",
+    "demo3": "bun run demos/03-streaming-eventbus/index.ts",
+    "demo3:mock": "bun run demos/03-streaming-eventbus/index.ts --mock"
   },
   "devDependencies": {
     "bun-types": "^1.5.0"
