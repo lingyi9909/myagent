@@ -5,28 +5,41 @@
 
 ---
 
+## 学习方式：两条线自由切换
+
+1. **轻量主线（推荐，零语言负担）**：`docs/lectures/` — 用**流程图 + Java (Spring) 类比**，5 讲吃透 OpenCode 的全部核心机制，每讲 5 分钟，需要验证时再跑极简小实验。
+2. **代码实操线（按需查阅）**：`demos/` — 配套的可运行 Bun + TypeScript 小 Demo（已全部附带 Java 对照注释）。
+
+---
+
+## OpenCode 核心原理 5 讲（图解 + Java 类比）
+
+| 讲次 | 状态 | 文档 | 对应 OpenCode 源码 | 一句话核心 |
+| :--- | :---: | :--- | :--- | :--- |
+| **第 1 讲** | ✅ 已完成 | [一条消息的完整旅程](./docs/lectures/01-message-lifecycle.md) | `server/` + `bus/` + `session/` | OpenCode 本质是 Spring Boot 后端 + `while` 循环 |
+| **第 2 讲** | 🔜 计划中 | 权限安全阀（Human-in-the-loop） | `src/permission/` | 如何用 `CompletableFuture` 思路挂起危险工具等人类审批 |
+| **第 3 讲** | 🔜 计划中 | 记忆与上下文压缩（Compaction） | `src/session/` | System Prompt 怎么拼、Token 快满怎么自动瘦身 |
+| **第 4 讲** | 🔜 计划中 | 多角色与子 Agent（Build / Plan / Subagent） | `src/agent/` | 切 Plan 模式的本质 + 子 Agent 怎么隔离上下文省 Token |
+| **第 5 讲** | 🔜 计划中 | 插件生态（MCP / Skills / LSP） | `src/mcp/` + `src/lsp/` | OpenCode 怎么外接工具、读懂代码类型、按需加载 SOP |
+
+---
+
 ## 目录结构
 
 ```text
 myagent/
-├── docs/                                # 学习文档与源码导读
-│   ├── 00-java-to-ts-opencode-map.md    # Java ↔ OpenCode (TS) 技术栈与高频语法速查表
-│   ├── 01-opencode-architecture.md      # OpenCode 源码架构与分阶段阅读路线
-│   ├── 02-demo1-agent-loop.md           # Demo 1 原理拆解与实验指南
-│   ├── 03-demo2-zod-tools.md            # Demo 2 原理拆解与安全护栏指南
-│   └── 04-demo3-streaming-eventbus.md   # Demo 3 原理拆解（流式 + Part + Event Bus）
-└── demos/                               # 渐进式可运行 Demo
-    ├── 01-agent-loop/                   # Demo 1：最小 Agent Loop（零依赖原生 fetch）
-    │   └── index.ts
-    ├── 02-zod-tools/                    # Demo 2：Zod 工具系统 + edit_file / bash
-    │   ├── tool.ts                      # 统一 Tool 抽象（Zod 校验 + Schema 生成）
-    │   ├── tools.ts                     # 4 个内置工具与安全护栏
-    │   └── index.ts                     # 主入口与沙盒靶场
-    └── 03-streaming-eventbus/           # Demo 3：流式输出 + Part 模型 + Event Bus
-        ├── part.ts                      # Session -> Message -> Part 判别联合类型
-        ├── bus.ts                       # 类型安全的事件总线（类似 Spring EventBus）
-        ├── stream-llm.ts                # SSE 流式解析 + async function* 异步生成器
-        └── index.ts                     # 零 UI 耦合的流式引擎 + 双订阅者演示
+├── docs/
+│   ├── lectures/                        # ★ 轻量主线：图解 + Java 类比 5 讲
+│   │   └── 01-message-lifecycle.md      # 第 1 讲：一条消息的完整旅程
+│   ├── 00-java-to-ts-opencode-map.md    # Java ↔ OpenCode (TS) 速查表
+│   ├── 01-opencode-architecture.md      # OpenCode 源码架构全景
+│   ├── 02-demo1-agent-loop.md           # Demo 1 实验说明
+│   ├── 03-demo2-zod-tools.md            # Demo 2 实验说明
+│   └── 04-demo3-streaming-eventbus.md   # Demo 3 实验说明（进阶参考）
+└── demos/                               # 按需运行的代码小实验
+    ├── 01-agent-loop/                   # Demo 1：最小 Agent Loop（推荐跑一遍）
+    ├── 02-zod-tools/                    # Demo 2：Zod 工具 + edit_file / bash 护栏
+    └── 03-streaming-eventbus/           # Demo 3：流式 SSE + Part + EventBus（进阶参考）
 ```
 
 ---
