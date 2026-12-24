@@ -17,7 +17,7 @@
 | 讲次 | 状态 | 文档 | 对应 OpenCode 源码 | 一句话核心 |
 | :--- | :---: | :--- | :--- | :--- |
 | **第 1 讲** | ✅ 已完成 | [一条消息的完整旅程](./docs/lectures/01-message-lifecycle.md) | `server/` + `bus/` + `session/` | OpenCode 本质是 Spring Boot 后端 + `while` 循环 |
-| **第 2 讲** | 🔜 计划中 | 权限安全阀（Human-in-the-loop） | `src/permission/` | 如何用 `CompletableFuture` 思路挂起危险工具等人类审批 |
+| **第 2 讲** | ✅ 已完成 | [权限安全阀（Human-in-the-loop）](./docs/lectures/02-permission-guard.md) | `src/permission/` | 如何用 `CompletableFuture` 思路挂起危险工具等人类审批 |
 | **第 3 讲** | 🔜 计划中 | 记忆与上下文压缩（Compaction） | `src/session/` | System Prompt 怎么拼、Token 快满怎么自动瘦身 |
 | **第 4 讲** | 🔜 计划中 | 多角色与子 Agent（Build / Plan / Subagent） | `src/agent/` | 切 Plan 模式的本质 + 子 Agent 怎么隔离上下文省 Token |
 | **第 5 讲** | 🔜 计划中 | 插件生态（MCP / Skills / LSP） | `src/mcp/` + `src/lsp/` | OpenCode 怎么外接工具、读懂代码类型、按需加载 SOP |
@@ -30,7 +30,8 @@
 myagent/
 ├── docs/
 │   ├── lectures/                        # ★ 轻量主线：图解 + Java 类比 5 讲
-│   │   └── 01-message-lifecycle.md      # 第 1 讲：一条消息的完整旅程
+│   │   ├── 01-message-lifecycle.md      # 第 1 讲：一条消息的完整旅程
+│   │   └── 02-permission-guard.md       # 第 2 讲：权限安全阀（Human-in-the-loop）
 │   ├── 00-java-to-ts-opencode-map.md    # Java ↔ OpenCode (TS) 速查表
 │   ├── 01-opencode-architecture.md      # OpenCode 源码架构全景
 │   ├── 02-demo1-agent-loop.md           # Demo 1 实验说明
