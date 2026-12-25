@@ -24,17 +24,27 @@
 
 ---
 
+## OpenCode 真源码精读（Java / Spring 视角逐行拆解 `anomalyco/opencode`）
+
+| 篇次 | 状态 | 精读笔记 | 对应真实源码文件 | 核心收获 |
+| :--- | :---: | :--- | :--- | :--- |
+| **精读 #1** | ✅ 已完成 | [透视 `permission.ts`](./docs/source-reading/01-permission-ts.md) | `packages/core/src/permission.ts` | Effect-TS→Spring 翻译密码 + `Deferred` 挂起唤醒 + 并发级联放行 |
+
+---
+
 ## 目录结构
 
 ```text
 myagent/
 ├── docs/
-│   ├── lectures/                        # ★ 轻量主线：图解 + Java 类比 5 讲
+│   ├── lectures/                        # ★ 轻量主线：图解 + Java 类比 5 讲（已完结）
 │   │   ├── 01-message-lifecycle.md      # 第 1 讲：一条消息的完整旅程
 │   │   ├── 02-permission-guard.md       # 第 2 讲：权限安全阀（Human-in-the-loop）
 │   │   ├── 03-context-compaction.md     # 第 3 讲：记忆与上下文压缩（Compaction）
 │   │   ├── 04-plan-and-subagent.md      # 第 4 讲：多角色与子 Agent 协作
 │   │   └── 05-mcp-skills-lsp.md         # 第 5 讲（终章）：MCP / Skills / LSP 与全景作战地图
+│   ├── source-reading/                  # ★ OpenCode 2.0 真源码精读笔记
+│   │   └── 01-permission-ts.md          # 精读 #1：permission.ts（Effect-TS 翻译 + 3 大生产细节）
 │   ├── 00-java-to-ts-opencode-map.md    # Java ↔ OpenCode (TS) 速查表
 │   ├── 01-opencode-architecture.md      # OpenCode 源码架构全景
 │   ├── 02-demo1-agent-loop.md           # Demo 1 实验说明
