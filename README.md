@@ -28,7 +28,7 @@
 
 | 篇次 | 状态 | 精读笔记 | 对应真实源码文件 | 核心收获 |
 | :--- | :---: | :--- | :--- | :--- |
-| **精读 #1** | ✅ 已完成 | [透视 `permission.ts`](./docs/source-reading/01-permission-ts.md) | `packages/core/src/permission.ts` | Effect-TS→Spring 翻译密码 + `Deferred` 挂起唤醒 + 并发级联放行 |
+| **精读 #1** | ✅ 已完成 | [透视 `permission.ts`](./docs/source-reading/01-permission-ts.md) | `packages/core/src/permission.ts` | Effect-TS→Spring 翻译密码 + `Deferred` 挂起唤醒 + 并发级联放行（配 `bun run syntax:permission` 语法实验） |
 
 ---
 
@@ -51,6 +51,8 @@ myagent/
 │   ├── 03-demo2-zod-tools.md            # Demo 2 实验说明
 │   └── 04-demo3-streaming-eventbus.md   # Demo 3 实验说明（进阶参考）
 └── demos/                               # 按需运行的代码小实验
+    ├── 00-ts-for-java/                  # ★ 源码精读配套：15行极简 TS 语法拆解小实验
+    │   └── permission-syntax.ts         # 拆解 permission.ts 里的 5 个 TS/Effect-TS 语法
     ├── 01-agent-loop/                   # Demo 1：最小 Agent Loop（推荐跑一遍）
     ├── 02-zod-tools/                    # Demo 2：Zod 工具 + edit_file / bash 护栏
     └── 03-streaming-eventbus/           # Demo 3：流式 SSE + Part + EventBus（进阶参考）

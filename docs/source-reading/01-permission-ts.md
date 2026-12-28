@@ -2,6 +2,7 @@
 
 > **目标真实源码**：[`anomalyco/opencode` → `packages/core/src/permission.ts`](https://github.com/anomalyco/opencode/blob/main/packages/core/src/permission.ts)
 > **对应原理讲次**：[第 2 讲：权限安全阀（Human-in-the-loop）](../lectures/02-permission-guard.md)
+> **配套可运行语法小实验（强烈推荐先跑一遍！）**：`demos/00-ts-for-java/permission-syntax.ts`（运行 `bun run syntax:permission`，5 个 15 行小实验把本文所有陌生 TS / Effect-TS 语法一次讲透！）
 > **阅读方式**：不需要啃完 597 行，我们直接抓出最核心的 **3 段真源码**，用 Java / Spring 思维逐行透视，并挖掘出 3 个教科书级的生产工程细节！
 
 ---
