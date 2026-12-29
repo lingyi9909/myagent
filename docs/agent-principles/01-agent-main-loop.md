@@ -1,6 +1,7 @@
-# 专题 1：Agent 主循环的深度原理（ReAct 闭环、内部 6 阶段与 4 大生产级陷阱）
+# 专题 1：Agent 主循环的深度原理（ReAct 闭环、内部 6 阶段、4 大陷阱 + 核心代码）
 
 > **本专题定位**：整个 AI Agent 系统的中枢脊柱。后面我们要深挖的 **上下文工程、工具设计、MCP、Skills、权限安全阀、规划记忆、子 Agent**，全部都是精准“挂载”在这根主循环轴线上的！
+> **代码阅读说明**：文中的核心代码均采用极简 TypeScript 编写（不引入复杂框架），**每一处 TS 语法都附带了 Java 等价注释**，帮你一边吃透核心逻辑，一边轻松看懂 TS。
 
 ---
 
@@ -63,48 +64,201 @@
       │  没触碰熔断线 ──► 带着最新上下文回到 [阶段 1]，开启 Step N+1！
 ```
 
-### 重点剖析阶段 3：`finish_reason` 的 4 种真实含义
-很多初学者只写 `if (toolCalls.isEmpty()) break;`，上线立刻踩坑！大模型协议每次返回都会带一个 `finish_reason`：
-1. **`stop`**：模型自己决定说完了，且没有工具调用 → **真正完成，退出循环**。
-2. **`tool_calls`**：模型明确暂停，等你执行工具并把结果喂回去 → **继续下一轮**。
-3. **`length`（极易踩坑！）**：模型输出撞到了 `max_output_tokens` 被硬生生砍断了！此时可能 JSON 工具参数只吐了一半、代码只写了一半。**绝对不能当成任务完成退出**，引擎要识别截断并提醒模型拆小任务或继续补全。
-4. **`error` / `aborted`**：网络中断、限流（429）或用户点击停止 → 走重试策略或安全收尾。
+### 核心代码 1：工业级主循环骨架（`finish_reason` 判定 + 软硬步数上限）
 
-### 重点剖析阶段 4：并行工具调用（Parallel Tool Calls）的并发学问
-现代强模型（Claude / Gemini / GPT）一轮经常**同时吐出 3~5 个 `tool_calls`**（比如一口气读 4 个 Java 文件）：
-* **只读类工具**（`read_file`、`grep`、`list_files`、`web_search`）：完全可以**并发执行**（类比 Java `CompletableFuture.allOf`），把 4 次 I/O 的总耗时压缩到 1 次！
-* **有副作用的写工具**（`edit_file` 改同一个文件、`bash` 改目录状态）：必须**串行执行或按文件路径加锁**，防止两个并发 edit 互相覆盖写坏代码。
+```ts
+// 【TS 语法】type 字面量联合类型，等价于 Java 的 enum FinishReason { STOP, TOOL_CALLS, LENGTH, ABORTED }
+type FinishReason = "stop" | "tool_calls" | "length" | "aborted";
+
+// 【TS 语法】interface 描述对象数据结构，等价于 Java 的 Record / DTO
+interface LlmResponse {
+  finishReason: FinishReason;
+  content: string | null; // `| null` 表示允许为 null（TS 开启严格模式后默认不可为空）
+  toolCalls: Array<{ id: string; name: string; arguments: string }>; // 等价于 Java List<ToolCall>
+}
+
+// 【TS 语法】async 函数等价于返回 CompletableFuture<String> 的异步方法
+async function runAgentLoop(messages: any[], maxSteps = 20): Promise<string> {
+  // 软上限：还剩最后 2 步时提前提醒模型体面收尾，而不是硬截断
+  const softLimit = maxSteps - 2;
+
+  for (let step = 1; step <= maxSteps; step++) {
+    // ① 软步数预警：接近上限时，往上下文末尾悄悄塞一条系统提醒
+    if (step === softLimit) {
+      messages.push({
+        role: "user",
+        content: "[系统提醒] 你只剩最后 2 步预算，请停止继续探索，立刻整理当前已完成的工作并给出总结。",
+      });
+    }
+
+    // ② 调大模型：await 会非阻塞等待响应（类比虚拟线程的阻塞调用）
+    //    注意：到了最后一步，故意不传工具清单（tools = []），迫使模型只能输出最终总结！
+    const allowTools = step < maxSteps;
+    const res: LlmResponse = await callLLM(messages, allowTools);
+    messages.push({ role: "assistant", content: res.content, tool_calls: res.toolCalls });
+
+    // ③ 精细判定 finish_reason（不能只判 toolCalls.length === 0！）
+    if (res.finishReason === "stop" && res.toolCalls.length === 0) {
+      return res.content ?? ""; // `??` 空值合并：如果 content 为 null，返回空字符串
+    }
+
+    if (res.finishReason === "length") {
+      // 输出撞到 max_output_tokens 被截断了！绝不能当成“已完成”直接返回！
+      messages.push({
+        role: "user",
+        content: "[系统提醒] 你上一轮的输出因长度限制被截断，请把修改拆分成更小的步骤继续完成。",
+      });
+      continue; // 进入下一轮循环继续补全
+    }
+
+    if (res.finishReason === "aborted") {
+      return "[任务已由用户中断]";
+    }
+
+    // ④ 进入工具调度、回注结果、护栏检测（见下方核心代码 2/3/4）
+    const shouldStop = await dispatchAndRecordTools(messages, res.toolCalls);
+    if (shouldStop) return "[循环触发安全熔断，已交由人类接管]";
+  }
+
+  return "[已达到最大步数上限]";
+}
+```
 
 ---
 
-## 三、真实生产环境的 4 大致命陷阱（玩具 Demo 根本不会告诉你）
+## 三、阶段 4 深挖：并行只读 + 串行写工具的并发调度
 
-### 陷阱 1：死循环（Doom Loop）—— AI 钻牛角尖烧光你的余额
-* **现象**：模型想修改一个文件，但记错了缩进，`edit_file` 返回“找不到匹配文本”；结果模型发倔，用**几乎完全一样的参数**连续试了 8 次，每次都报错，Token 哗哗烧。
-* **工业级解法（OpenCode 真实机制）**：
-  * **调用指纹检测**：主循环记录最近几次工具调用的指纹 `(toolName + normalizedArgs)`。
-  * 一旦发现连续 3 次重复调用相同工具且参数雷同（或连续 N 次同一类报错），**触发 Doom Loop 熔断**：要么强行中断并向人类弹窗询问接管，要么注入一条系统级强提示（*“你已经连续失败 3 次，禁止再次尝试同样参数，请先 read_file 重新检查或换一种思路！”*）。
+现代强模型一轮经常**同时吐出 3~5 个 `tool_calls`**（比如一口气读 4 个 Java 文件 + 改 1 个文件）：
+* **只读类工具**（`read_file`、`grep`、`list_files`、`web_search`）：完全可以**并发执行**，4 次 I/O 压缩成 1 次耗时！
+* **有副作用的写工具**（`edit_file`、`bash`）：必须**串行执行（或按文件路径加锁）**，防止两个并发 edit 互相覆盖写坏代码。
+
+### 核心代码 2：只读并行 + 写操作串行调度器
+
+```ts
+// 【TS 语法】Set<string> 等价于 Java 的 HashSet<String>
+const READ_ONLY_TOOLS = new Set<string>(["read_file", "list_files", "grep", "glob"]);
+
+interface ToolCallItem {
+  id: string;
+  name: string;
+  arguments: string;
+}
+
+async function scheduleTools(toolCalls: ToolCallItem[]): Promise<Map<string, string>> {
+  // 【TS 语法】Map<string, string> 等价于 Java 的 HashMap<String, String>
+  const results = new Map<string, string>();
+
+  // 1) 用 `.filter(...)` 拆分成“只读组”和“写操作组”（类比 Java Stream.filter）
+  const readCalls = toolCalls.filter((tc) => READ_ONLY_TOOLS.has(tc.name));
+  const writeCalls = toolCalls.filter((tc) => !READ_ONLY_TOOLS.has(tc.name));
+
+  // 2) 只读组：用 `Promise.all(...)` 并发执行！（类比 Java 的 CompletableFuture.allOf）
+  await Promise.all(
+    readCalls.map(async (tc) => {
+      const output = await executeSingleToolSafely(tc);
+      results.set(tc.id, output);
+    })
+  );
+
+  // 3) 写操作组：老老实实 `for ... of` 逐个串行执行，避免并发写同一个文件导致竞态覆盖
+  for (const tc of writeCalls) {
+    const output = await executeSingleToolSafely(tc);
+    results.set(tc.id, output);
+  }
+
+  return results;
+}
+```
+
+---
+
+## 四、真实生产环境的 4 大致命陷阱 & 核心实现
+
+### 陷阱 1：死循环（Doom Loop）—— AI 钻牛角尖烧光余额
+* **现象**：模型记错了代码缩进，用**完全一样的参数**连续调 8 次 `edit_file`，次次报错次次硬刚。
+* **工业级解法**：记录最近几次调用的指纹 `(toolName + normalizedArgs)`，一旦连续 3 次一模一样，立刻熔断！
+
+#### 核心代码 3：死循环指纹检测器（Doom Loop Detector）
+
+```ts
+class DoomLoopDetector {
+  // 保存最近几次的工具调用指纹，等价于 Java 的 `private final List<String> recent = new ArrayList<>();`
+  private readonly recent: string[] = [];
+  private readonly threshold = 3; // 连续 3 次完全重复即判定为死循环
+
+  /** 记录一次调用并判断是否陷入死循环 */
+  recordAndCheck(toolName: string, rawArgs: string): boolean {
+    // 拼出唯一指纹（类比 Java 的 `toolName + ":" + rawArgs.trim()`）
+    const fingerprint = `${toolName}:${rawArgs.trim()}`;
+    this.recent.push(fingerprint);
+
+    // 只保留最近 threshold 条记录（滑动窗口，`.shift()` 类似队头出队 pollFirst）
+    if (this.recent.length > this.threshold) {
+      this.recent.shift();
+    }
+
+    // 如果攒够 3 条且每一条都等于当前指纹（`.every(...)` 等价于 Java Stream.allMatch）
+    return (
+      this.recent.length === this.threshold &&
+      this.recent.every((item) => item === fingerprint)
+    );
+  }
+}
+
+// 【主循环里的用法】
+// if (detector.recordAndCheck(tc.name, tc.arguments)) {
+//   // 触发熔断：不盲目重跑，改为向模型注入强纠偏提示，或弹窗交由人类接管！
+//   return "检测到连续 3 次重复调用相同参数，已触发 Doom Loop 熔断，请先 read_file 检查真实代码或换方案！";
+// }
+```
 
 ### 陷阱 2：孤立的 `tool_call`（Orphaned Tool Call）—— 一次 `Ctrl+C` 报废整个会话
-* **现象**：大模型刚发出 `tool_call(id="call_99")`，本地 `bash` 跑了 10 秒卡住了，用户按了停止按钮中断。此时对话历史里已经存了 `assistant(tool_calls=[call_99])`，却**没有对应的 `role="tool" (tool_call_id="call_99")`**。
-* **后果**：用户下次再发一句话续聊时，OpenAI / Anthropic / Gemini 协议都会严格校验配对完整性，直接返回 **HTTP 400 Bad Request**，整个聊天窗口直接废掉！
-* **工业级解法**：**合成兜底结果（Synthetic Tool Result）**。无论工具是被用户取消、进程崩溃还是权限拒绝，主循环的 `finally` 兜底逻辑必须保证往历史里补一条对应的 `tool` 消息（例如 `"执行已被用户中止"`），**像数据库事务一样死守 `tool_call` 与 `tool_result` 的 1:1 配对不变式！**
+* **现象**：大模型发出了 2 个 `tool_call`，执行第 1 个时用户按了停止按钮中断。历史里留着 `assistant(tool_calls=[c1, c2])` 却少了对应的 `role="tool"` 结果。
+* **后果**：下次续聊时 OpenAI / Claude / Gemini API 校验配对失败，直接返回 **HTTP 400 Bad Request**，整个会话永久报废！
+* **工业级解法**：在 `finally` 里像守数据库事务一样，把所有没跑完的工具补齐**合成结果（Synthetic Tool Result）**！
 
-### 陷阱 3：步数上限的“暴力截断” vs “体面收尾”
-* **暴力做法**：`for (step = 1; step <= 20)`，到了第 20 步直接 `return "超限失败"`——结果前 19 步干的活用户完全不知道进展到哪了。
-* **优雅做法（软上限 + 硬上限）**：
-  * 第 18 步（接近预算）时，往上下文悄悄注入一条系统提示：*“步数预算即将用尽，请不要再调用探索工具，立刻总结已完成的工作和剩余问题。”*
-  * 同时停止下发新工具（或只留只读工具），迫使模型在第 19~20 步体面交出阶段性成果！
+#### 核心代码 4：中断配对兜底（防 400 会话损坏）
 
-### 陷阱 4：工具报错把主循环搞崩 vs 报错信息太敷衍
-* **错误做法**：工具抛 `FileNotFoundException` 直接中止循环；或者只返回 `"Error: failed"`。
-* **正确做法**：把**可恢复错误**（路径不对、单测不通过、参数校验失败）转成结构化的“给 AI 看的提示文本”喂回上下文；把**不可恢复中断**（用户主动点击硬拒绝、进程关闭、余额不足）升级为致命信号立刻刹停循环（回忆我们精读 `permission.ts` 时看到的 `CorrectedError` vs `DeclinedError`！）。
+```ts
+async function executeWithPairingGuarantee(
+  messages: any[],
+  toolCalls: ToolCallItem[],
+  abortSignal: AbortSignal // 中断信号，类比 Java 的 Thread.isInterrupted() / CancellationToken
+): Promise<void> {
+  // 记录已经成功写入结果的 toolCall.id（类比 Java HashSet<String>）
+  const answeredIds = new Set<string>();
+
+  try {
+    for (const tc of toolCalls) {
+      // 如果用户中途点了停止，立刻跳出循环（跳进下面的 finally 做兜底！）
+      if (abortSignal.aborted) break;
+
+      const output = await executeSingleToolSafely(tc);
+      messages.push({ role: "tool", tool_call_id: tc.id, content: output });
+      answeredIds.add(tc.id);
+    }
+  } finally {
+    // ★★★ 事务一致性兜底：无论正常中断还是意外抛错，确保每个 tool_call 都有 1:1 的 tool_result！ ★★★
+    for (const tc of toolCalls) {
+      if (!answeredIds.has(tc.id)) {
+        messages.push({
+          role: "tool",
+          tool_call_id: tc.id, // 严格绑定 ID，保住会话永不报 400！
+          content: "[系统合成结果] 工具执行已被用户中止或意外中断，未实际执行。",
+        });
+      }
+    }
+  }
+}
+```
+
+### 陷阱 3 & 4：步数硬截断 & 报错区分（已在核心代码 1 与精读 `permission.ts` 中覆盖）
+* **软硬双上限**：提前 2 步注入收尾提醒 + 最后一步撤掉工具逼模型交出阶段性成果。
+* **可恢复错 vs 致命中断**：文件找不到 / 单测失败 → 喂回模型自愈；用户点硬拒绝 / 进程关闭 → 立刻刹停循环。
 
 ---
 
-## 四、全景拼图：MCP、Skills、权限、记忆，全都是“挂”在主循环上的插件！
-
-学完主循环，你马上就能看清整个 AI Agent 生态的**全貌关系**——后面 5 个专题没有任何一个孤立存在，它们全部挂在主循环的对应节点上：
+## 五、全景拼图：MCP、Skills、权限、记忆，全都是“挂”在主循环上的插件！
 
 ```text
               [Skills 按需加载]  [AGENTS.md / Compaction 压缩]  [Todo 规划记忆]
@@ -138,13 +292,13 @@
 
 ---
 
-## 五、本专题核心沉淀（Java 后端带走的 4 条铁律）
+## 六、本专题核心沉淀（Java 后端带走的 4 条铁律）
 
-1. **Agent 的本质不是更聪明的模型，而是“负反馈闭环”**：让无状态模型通过工具持续感知真实环境并自我校准。
-2. **主循环一定要盯紧 `finish_reason`**：区别 `stop` / `tool_calls` / `length` 截断，不能只判空数组。
-3. **像守数据库事务一样守住 `tool_call ↔ tool_result` 配对**：中途取消、超时、崩溃必须补齐合成结果（Synthetic Result），否则会话直接 400 损坏。
-4. **必须内置循环护栏**：Doom Loop 重复指纹熔断 + 软硬双层步数上限 + 只读并发/写串行调度，才是能上生产的 Agent 引擎。
+1. **Agent 的本质是“负反馈闭环”**：把无状态大模型接入真实环境，用一轮轮客观观测校准决策。
+2. **主循环必须盯紧 `finish_reason`**：严格区分 `stop` / `tool_calls` / `length` 截断，并设置软硬双层步数上限。
+3. **像守数据库事务一样守住 `tool_call ↔ tool_result` 1:1 配对**：`finally` 里补齐 Synthetic Tool Result，杜绝中断后 400 报废会话。
+4. **内置并发与熔断护栏**：只读并行（`Promise.all`）+ 写操作串行 + 滑动窗口指纹检测 Doom Loop。
 
 ---
 
-> **下一专题预告**：[专题 2：Context Engineering（上下文工程）](./02-context-engineering.md) —— 沿着上面主循环的 **[阶段 1：上下文组装]** 往深里挖：为什么塞越多信息 AI 越傻（Lost in the Middle）？为什么 Coding Agent 抛弃传统向量 RAG？OpenCode 怎么拼装 Prompt、做前缀缓存与两级压缩？
+> **下一专题**：[专题 2：Context Engineering（上下文工程）](./02-context-engineering.md)
