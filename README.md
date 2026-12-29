@@ -32,12 +32,30 @@
 
 ---
 
+## OpenCode Server 端深度图解专栏（零 TS 语法负担，纯图解 + Java 架构映射）
+
+> 聚焦 `anomalyco/opencode` 的 **`packages/server/`（网关通信层）** + **`packages/core/`（引擎核心层）**，全部用架构图 / 时序图 / 状态机 + Spring 架构类比深度拆解。
+> 📋 完整学习计划：[00-study-plan.md](./docs/server-deep-dive/00-study-plan.md)
+
+| 模块 | 状态 | 主题 | 对应 OpenCode 源码 | Java / Spring 类比 |
+| :---: | :---: | :--- | :--- | :--- |
+| **模块 1** | 🔜 待开始 | 网关、鉴权与多工作区隔离（Location） | `packages/server/src/{routes,location,middleware}` | Spring MVC + Filter + 多租户 `TenantContext` |
+| **模块 2** | 🔜 待开始 | 实时通信管道（EventBus + SSE + PTY） | `server/src/event-feed.ts` + `pty-socket.ts` | CQRS 读写分离 + `SseEmitter` + WebSocket |
+| **模块 3** | 🔜 待开始 | Session 核心引擎与并发调度编排 | `core/src/session/{run-coordinator,runner,stop-tree}` | 状态机 + 队列抢占 + 级联停机 + `RetryTemplate` |
+| **模块 4** | 🔜 待开始 | 持久化、代码快照回滚与后台压缩 | `core/src/{database,snapshot,session/compaction}` | ER 表设计 + Git 轻量快照 + 异步 GC |
+| **模块 5** | 🔜 待开始 | 工具执行管道、权限策略树与安全沙箱 | `core/src/{tool/runtime,permission/policy}` | 责任链 + RBAC 策略叠加 + 远程执行代理 |
+| **模块 6** | 🔜 待开始 | 多 Agent、后台 Job 与 Plugin AOP | `core/src/{agent,job,mcp,plugin}` | 异步线程池 + 递归熔断 + JDBC + Spring AOP |
+
+---
+
 ## 目录结构
 
 ```text
 myagent/
 ├── docs/
-│   ├── lectures/                        # ★ 轻量主线：图解 + Java 类比 5 讲（已完结）
+│   ├── server-deep-dive/                # ★ 主攻专栏：Server 端全图解深度原理
+│   │   └── 00-study-plan.md             # 6 大模块学习计划与方法约定
+│   ├── lectures/                        # 入门总览：图解 + Java 类比 5 讲（已完结）
 │   │   ├── 01-message-lifecycle.md      # 第 1 讲：一条消息的完整旅程
 │   │   ├── 02-permission-guard.md       # 第 2 讲：权限安全阀（Human-in-the-loop）
 │   │   ├── 03-context-compaction.md     # 第 3 讲：记忆与上下文压缩（Compaction）
