@@ -40,7 +40,7 @@
 | 专题 | 状态 | 主题 | 一句话核心 |
 | :---: | :---: | :--- | :--- |
 | **专题 1** | ✅ 已完成 | [决策循环、推理范式与自我纠错](./docs/agent-principles/01-agent-main-loop.md) | ReAct 循环如何驱动大模型自主试错与防死循环（Doom Loop） |
-| **专题 2** | 🔜 待开始 | Context Engineering（上下文工程） | 决定 Agent 智商上限的信息金字塔、检索取舍与压缩法则 |
+| **专题 2** | ✅ 已完成 | [Context Engineering（上下文工程）](./docs/agent-principles/02-context-engineering.md) | 决定 Agent 智商上限的信息金字塔、检索取舍与压缩法则 |
 | **专题 3** | 🔜 待开始 | 面向 AI 的工具设计学（ACI） | 给大模型设计工具接口的 5 条铁律与“报错即提示词” |
 | **专题 4** | 🔜 待开始 | 规划能力（Planning）与三层记忆 | Plan-then-Act 与 Todo 清单对抗长任务遗忘的原理 |
 | **专题 5** | 🔜 待开始 | 多 Agent 编排范式与协作边界 | 单 Agent vs 多 Agent 取舍、4 种编排模式与交接防失真 |
@@ -55,7 +55,8 @@ myagent/
 ├── docs/
 │   ├── agent-principles/                # ★ 主攻专栏：AI Agent 核心原理 6 大深度图解
 │   │   ├── 00-study-plan.md             # 6 大核心原理学习计划
-│   │   └── 01-agent-main-loop.md        # 专题 1：Agent 主循环深度原理（6 阶段 + 4 大陷阱）
+│   │   ├── 01-agent-main-loop.md        # 专题 1：Agent 主循环深度原理（6 阶段 + 4 大陷阱）
+│   │   └── 02-context-engineering.md    # 专题 2：上下文工程（U曲线 / 缓存 / 检索 / 两级瘦身）
 │   ├── server-deep-dive/                # 补充参考：OpenCode Server 网关层架构计划
 │   │   └── 00-study-plan.md             # Server 网关与基础设施模块清单
 │   ├── lectures/                        # 入门总览：图解 + Java 类比 5 讲（已完结）
