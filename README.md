@@ -32,19 +32,19 @@
 
 ---
 
-## OpenCode Server 端深度图解专栏（零 TS 语法负担，纯图解 + Java 架构映射）
+## AI Agent 核心原理深度图解专栏（100% 聚焦 Agent 核心，零 TS 语法负担）
 
-> 聚焦 `anomalyco/opencode` 的 **`packages/server/`（网关通信层）** + **`packages/core/`（引擎核心层）**，全部用架构图 / 时序图 / 状态机 + Spring 架构类比深度拆解。
-> 📋 完整学习计划：[00-study-plan.md](./docs/server-deep-dive/00-study-plan.md)
+> 砍掉普通 Web 网关/鉴权等常规后端基础设施，聚焦 **AI Agent 之所以聪明、可靠、不跑偏的 6 大核心原理**，全程架构图 + 场景拆解 + OpenCode 落地对照。
+> 📋 完整学习计划：[00-study-plan.md](./docs/agent-principles/00-study-plan.md)
 
-| 模块 | 状态 | 主题 | 对应 OpenCode 源码 | Java / Spring 类比 |
-| :---: | :---: | :--- | :--- | :--- |
-| **模块 1** | 🔜 待开始 | 网关、鉴权与多工作区隔离（Location） | `packages/server/src/{routes,location,middleware}` | Spring MVC + Filter + 多租户 `TenantContext` |
-| **模块 2** | 🔜 待开始 | 实时通信管道（EventBus + SSE + PTY） | `server/src/event-feed.ts` + `pty-socket.ts` | CQRS 读写分离 + `SseEmitter` + WebSocket |
-| **模块 3** | 🔜 待开始 | Session 核心引擎与并发调度编排 | `core/src/session/{run-coordinator,runner,stop-tree}` | 状态机 + 队列抢占 + 级联停机 + `RetryTemplate` |
-| **模块 4** | 🔜 待开始 | 持久化、代码快照回滚与后台压缩 | `core/src/{database,snapshot,session/compaction}` | ER 表设计 + Git 轻量快照 + 异步 GC |
-| **模块 5** | 🔜 待开始 | 工具执行管道、权限策略树与安全沙箱 | `core/src/{tool/runtime,permission/policy}` | 责任链 + RBAC 策略叠加 + 远程执行代理 |
-| **模块 6** | 🔜 待开始 | 多 Agent、后台 Job 与 Plugin AOP | `core/src/{agent,job,mcp,plugin}` | 异步线程池 + 递归熔断 + JDBC + Spring AOP |
+| 专题 | 状态 | 主题 | 一句话核心 |
+| :---: | :---: | :--- | :--- |
+| **专题 1** | 🔜 待开始 | 决策循环、推理范式与自我纠错 | ReAct 循环如何驱动大模型自主试错与防死循环（Doom Loop） |
+| **专题 2** | 🔜 待开始 | Context Engineering（上下文工程） | 决定 Agent 智商上限的信息金字塔、检索取舍与压缩法则 |
+| **专题 3** | 🔜 待开始 | 面向 AI 的工具设计学（ACI） | 给大模型设计工具接口的 5 条铁律与“报错即提示词” |
+| **专题 4** | 🔜 待开始 | 规划能力（Planning）与三层记忆 | Plan-then-Act 与 Todo 清单对抗长任务遗忘的原理 |
+| **专题 5** | 🔜 待开始 | 多 Agent 编排范式与协作边界 | 单 Agent vs 多 Agent 取舍、4 种编排模式与交接防失真 |
+| **专题 6** | 🔜 待开始 | 验证闭环、可控性与安全护栏 | 确定性反馈环（LSP/测试）+ 人类审批 + 快照试错 |
 
 ---
 
@@ -53,8 +53,10 @@
 ```text
 myagent/
 ├── docs/
-│   ├── server-deep-dive/                # ★ 主攻专栏：Server 端全图解深度原理
-│   │   └── 00-study-plan.md             # 6 大模块学习计划与方法约定
+│   ├── agent-principles/                # ★ 主攻专栏：AI Agent 核心原理 6 大深度图解
+│   │   └── 00-study-plan.md             # 6 大核心原理学习计划
+│   ├── server-deep-dive/                # 补充参考：OpenCode Server 网关层架构计划
+│   │   └── 00-study-plan.md             # Server 网关与基础设施模块清单
 │   ├── lectures/                        # 入门总览：图解 + Java 类比 5 讲（已完结）
 │   │   ├── 01-message-lifecycle.md      # 第 1 讲：一条消息的完整旅程
 │   │   ├── 02-permission-guard.md       # 第 2 讲：权限安全阀（Human-in-the-loop）
