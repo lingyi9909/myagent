@@ -48,11 +48,25 @@
 
 ---
 
+## 企业级实战：基于 OpenCode 开发公司内部 Agent（结合 Claude Code & Codex 经验）
+
+> 面向计划以 **OpenCode 为执行引擎 + Java 后端** 搭建企业内部 Agent 平台的架构指南与业界横评。
+
+| 篇次 | 状态 | 文档 | 核心内容 |
+| :---: | :---: | :--- | :--- |
+| **实战 #1** | ✅ 已完成 | [OpenCode Server 协议与 Java 后端集成架构](./docs/enterprise-opencode/01-opencode-server-integration.md) | 双层解耦架构、`EventFeed(4096)` 防慢消费断流、共享 SSE+快照双保险、三阶段重启对账 |
+| **实战 #2** | ✅ 已完成 | [业界成熟架构横评：OpenCode vs Claude Code vs Codex](./docs/enterprise-opencode/02-industry-benchmark-opencode-claude-codex.md) | Codex 沙箱与审批解耦、Claude Code Hooks/路径规则/分级路由、企业落地抄作业清单 |
+
+---
+
 ## 目录结构
 
 ```text
 myagent/
 ├── docs/
+│   ├── enterprise-opencode/             # ★ 企业落地：基于 OpenCode 二次开发 & 业界横评
+│   │   ├── 01-opencode-server-integration.md           # OpenCode Server 协议与 Java 后端集成架构
+│   │   └── 02-industry-benchmark-opencode-claude-codex.md # OpenCode vs Claude Code vs Codex 最佳实践
 │   ├── agent-principles/                # ★ 主攻专栏：AI Agent 核心原理 6 大深度图解
 │   │   ├── 00-study-plan.md             # 6 大核心原理学习计划
 │   │   ├── 01-agent-main-loop.md        # 专题 1：Agent 主循环深度原理（6 阶段 + 4 大陷阱）
