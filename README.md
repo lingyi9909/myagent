@@ -43,8 +43,8 @@
 | **专题 2** | ✅ 已完成 | [Context Engineering（上下文工程）](./docs/agent-principles/02-context-engineering.md) | 决定 Agent 智商上限的信息金字塔、检索取舍与压缩法则 |
 | **专题 3** | ✅ 已完成 | [面向 AI 的工具设计学（ACI）+ MCP + Skills](./docs/agent-principles/03-tool-design-and-mcp.md) | 给大模型设计工具接口的 5 条铁律、MCP 适配与 Skills 懒加载 |
 | **专题 4** | ✅ 已完成 | [规划能力（Planning）与三层记忆](./docs/agent-principles/04-planning-and-memory.md) | Plan-then-Act、Todo 注意力刷新与跨压缩三层记忆架构 |
-| **专题 5** | 🔜 待开始 | 多 Agent 编排范式与协作边界 | 单 Agent vs 多 Agent 取舍、4 种编排模式与交接防失真 |
-| **专题 6** | 🔜 待开始 | 验证闭环、可控性与安全护栏 | 确定性反馈环（LSP/测试）+ 人类审批 + 快照试错 |
+| **专题 5** | ✅ 已完成 | [多 Agent 编排范式与协作边界](./docs/agent-principles/05-multi-agent-orchestration.md) | 单 Agent vs 多 Agent 取舍、4 种编排模式与交接防失真 |
+| **专题 6** | ✅ 已完成 | [验证闭环、可控性与安全护栏](./docs/agent-principles/06-verification-and-guardrails.md) | 确定性反馈环（LSP/测试）+ 人类审批 + 快照试错 |
 
 ---
 
@@ -58,7 +58,9 @@ myagent/
 │   │   ├── 01-agent-main-loop.md        # 专题 1：Agent 主循环深度原理（6 阶段 + 4 大陷阱）
 │   │   ├── 02-context-engineering.md    # 专题 2：上下文工程（U曲线 / 缓存 / 检索 / 两级瘦身）
 │   │   ├── 03-tool-design-and-mcp.md    # 专题 3：ACI 工具设计学 + MCP 适配 + Skills 懒加载
-│   │   └── 04-planning-and-memory.md    # 专题 4：Plan 模式 + Todo 注意力刷新 + 三层记忆架构
+│   │   ├── 04-planning-and-memory.md    # 专题 4：Plan 模式 + Todo 注意力刷新 + 三层记忆架构
+│   │   ├── 05-multi-agent-orchestration.md # 专题 5：多 Agent 编排范式、上下文隔舱与防套娃
+│   │   └── 06-verification-and-guardrails.md # 专题 6：确定性验证闭环、权限安全阀与快照回滚
 │   ├── server-deep-dive/                # 补充参考：OpenCode Server 网关层架构计划
 │   │   └── 00-study-plan.md             # Server 网关与基础设施模块清单
 │   ├── lectures/                        # 入门总览：图解 + Java 类比 5 讲（已完结）

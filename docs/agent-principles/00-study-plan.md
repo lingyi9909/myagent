@@ -86,5 +86,5 @@
 | **专题 2** | ✅ 已完成 | [Context Engineering（上下文工程）](./02-context-engineering.md) | 决定 Agent 智商上限的上下文构造、检索与压缩法则 |
 | **专题 3** | ✅ 已完成 | [面向 AI 的工具设计学（ACI）+ MCP + Skills](./03-tool-design-and-mcp.md) | 为什么给 AI 设计的工具接口和给人写的 REST API 完全不同 |
 | **专题 4** | ✅ 已完成 | [规划能力（Planning）与三层记忆](./04-planning-and-memory.md) | 复杂长任务不跑偏的 Plan 模式与 Todo 注意力刷新机制 |
-| **专题 5** | 🔜 待开始 | 多 Agent 编排范式与协作边界 | 单 Agent vs 多 Agent 取舍、4 种编排图与交接防失真 |
-| **专题 6** | 🔜 待开始 | 验证闭环、可控性与安全护栏 | 用确定性反馈环 + 审批 + 回滚，把概率模型关进工程笼子 |
+| **专题 5** | ✅ 已完成 | [多 Agent 编排范式与协作边界](./05-multi-agent-orchestration.md) | 单 Agent vs 多 Agent 取舍、4 种编排图与交接防失真 |
+| **专题 6** | ✅ 已完成 | [验证闭环、可控性与安全护栏](./06-verification-and-guardrails.md) | 用确定性反馈环 + 审批 + 回滚，把概率模型关进工程笼子 |
