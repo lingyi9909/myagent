@@ -29,6 +29,8 @@
 | 篇次 | 状态 | 精读笔记 | 对应真实源码文件 | 核心收获 |
 | :--- | :---: | :--- | :--- | :--- |
 | **精读 #1** | ✅ 已完成 | [透视 `permission.ts`](./docs/source-reading/01-permission-ts.md) | `packages/core/src/permission.ts` | Effect-TS→Spring 翻译密码 + `Deferred` 挂起唤醒 + 并发级联放行（配 `bun run syntax:permission` 语法实验） |
+| **精读 #2** | ✅ 已完成 | [并发调度三驾马车：`doorbell` + `inbox` + `run-coordinator`](./docs/source-reading/02-session-concurrency-doorbell-inbox-coordinator.md) | `session/doorbell.ts` + `inbox.ts` + `run-coordinator.ts` | 2 字段持久化门铃 4 状态机、`steer` 插队 vs `queue` 排队、退出竞态 `recheck` 封死 |
+| **精读 #3** | ✅ 已完成 | [OpenCode 完整全景架构图（Client / Server / 内核引擎）](./docs/source-reading/03-opencode-full-architecture-map.md) | `client` + `protocol` + `server` + `core` 全仓 | Client/Server/内核 7 大子系统职责全景图 + 10 步端到端时序图 + Java 类比 |
 
 ---
 
@@ -84,7 +86,9 @@ myagent/
 │   │   ├── 04-plan-and-subagent.md      # 第 4 讲：多角色与子 Agent 协作
 │   │   └── 05-mcp-skills-lsp.md         # 第 5 讲（终章）：MCP / Skills / LSP 与全景作战地图
 │   ├── source-reading/                  # ★ OpenCode 2.0 真源码精读笔记
-│   │   └── 01-permission-ts.md          # 精读 #1：permission.ts（Effect-TS 翻译 + 3 大生产细节）
+│   │   ├── 01-permission-ts.md          # 精读 #1：permission.ts（Effect-TS 翻译 + 3 大生产细节）
+│   │   ├── 02-session-concurrency-doorbell-inbox-coordinator.md # 精读 #2：并发调度三驾马车
+│   │   └── 03-opencode-full-architecture-map.md # 精读 #3：Client/Server/内核全景架构图
 │   ├── 00-java-to-ts-opencode-map.md    # Java ↔ OpenCode (TS) 速查表
 │   ├── 01-opencode-architecture.md      # OpenCode 源码架构全景
 │   ├── 02-demo1-agent-loop.md           # Demo 1 实验说明
